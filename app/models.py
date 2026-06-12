@@ -1,0 +1,45 @@
+from pydantic import BaseModel, Field
+
+
+class SimulationRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=1000, description="要传输的文本信息")
+    snr_db: float = Field(default=10.0, ge=-5.0, le=30.0, description="信噪比(dB)")
+    num_paths: int = Field(default=5, ge=1, le=20, description="多径数量")
+    max_delay_spread: int = Field(default=15, ge=1, le=50, description="最大延迟扩展(采样点)")
+    doppler_shift: float = Field(default=0.002, ge=0.0, le=0.1, description="多普勒频移归一化值")
+    filter_length: int = Field(default=11, ge=3, le=51, description="RLS均衡器滤波器长度")
+    forgetting_factor: float = Field(default=0.99, ge=0.9, le=1.0, description="RLS遗忘因子")
+
+
+class SimulationResponse(BaseModel):
+    task_id: str
+    message: str = "仿真任务已提交"
+
+
+class SimulationResult(BaseModel):
+    task_id: str
+    ber: float
+    convergence_time: float
+    snr_loss_db: float
+    text_length: int
+    num_symbols: int
+    snr_db: float
+    num_paths: int
+    doppler_shift: float
+
+
+class SnrSweepRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=1000, description="要传输的文本信息")
+    snr_range: list[float] | None = Field(
+        default=None, description="SNR扫描范围列表(dB), 默认0到20dB步进2dB"
+    )
+    num_paths: int = Field(default=5, ge=1, le=20, description="多径数量")
+    max_delay_spread: int = Field(default=15, ge=1, le=50, description="最大延迟扩展")
+    doppler_shift: float = Field(default=0.002, ge=0.0, le=0.1, description="多普勒频移")
+    filter_length: int = Field(default=11, ge=3, le=51, description="RLS滤波器长度")
+    forgetting_factor: float = Field(default=0.99, ge=0.9, le=1.0, description="RLS遗忘因子")
+
+
+class SnrSweepResponse(BaseModel):
+    task_id: str
+    message: str = "SNR扫描任务已提交"
