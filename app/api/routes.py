@@ -24,6 +24,7 @@ def submit_simulation(req: SimulationRequest):
         filter_length=req.filter_length,
         forgetting_factor=req.forgetting_factor,
         use_channel_coding=req.use_channel_coding,
+        adaptive_lambda=req.adaptive_lambda,
     )
     return SimulationResponse(task_id=task.id)
 
@@ -55,6 +56,7 @@ def submit_snr_sweep(req: SnrSweepRequest):
         filter_length=req.filter_length,
         forgetting_factor=req.forgetting_factor,
         use_channel_coding=req.use_channel_coding,
+        adaptive_lambda=req.adaptive_lambda,
     )
     return SnrSweepResponse(task_id=task.id)
 

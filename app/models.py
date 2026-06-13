@@ -8,8 +8,9 @@ class SimulationRequest(BaseModel):
     max_delay_spread: int = Field(default=15, ge=1, le=50, description="最大延迟扩展(采样点)")
     doppler_shift: float = Field(default=0.002, ge=0.0, le=0.1, description="多普勒频移归一化值")
     filter_length: int = Field(default=11, ge=3, le=51, description="RLS均衡器滤波器长度")
-    forgetting_factor: float = Field(default=0.99, ge=0.9, le=1.0, description="RLS遗忘因子")
+    forgetting_factor: float = Field(default=0.998, ge=0.9, le=1.0, description="RLS遗忘因子(初始值)")
     use_channel_coding: bool = Field(default=False, description="是否启用卷积编码(2,1,7)+维特比译码")
+    adaptive_lambda: bool = Field(default=True, description="是否启用自适应遗忘因子(VFF-RLS)")
 
 
 class SimulationResponse(BaseModel):
@@ -45,8 +46,9 @@ class SnrSweepRequest(BaseModel):
     max_delay_spread: int = Field(default=15, ge=1, le=50, description="最大延迟扩展")
     doppler_shift: float = Field(default=0.002, ge=0.0, le=0.1, description="多普勒频移")
     filter_length: int = Field(default=11, ge=3, le=51, description="RLS滤波器长度")
-    forgetting_factor: float = Field(default=0.99, ge=0.9, le=1.0, description="RLS遗忘因子")
+    forgetting_factor: float = Field(default=0.998, ge=0.9, le=1.0, description="RLS遗忘因子")
     use_channel_coding: bool = Field(default=False, description="是否启用卷积编码对比")
+    adaptive_lambda: bool = Field(default=True, description="是否启用自适应遗忘因子")
 
 
 class SnrSweepResponse(BaseModel):
