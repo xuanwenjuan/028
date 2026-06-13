@@ -25,6 +25,11 @@ def submit_simulation(req: SimulationRequest):
         forgetting_factor=req.forgetting_factor,
         use_channel_coding=req.use_channel_coding,
         adaptive_lambda=req.adaptive_lambda,
+        turbulence_enabled=req.turbulence.enabled,
+        turbulence_strength=req.turbulence.strength,
+        phase_jitter_std=req.turbulence.phase_jitter_std,
+        delay_jitter_std=req.turbulence.delay_jitter_std,
+        doppler_spread=req.turbulence.doppler_spread,
     )
     return SimulationResponse(task_id=task.id)
 
@@ -57,6 +62,12 @@ def submit_snr_sweep(req: SnrSweepRequest):
         forgetting_factor=req.forgetting_factor,
         use_channel_coding=req.use_channel_coding,
         adaptive_lambda=req.adaptive_lambda,
+        turbulence_enabled=req.turbulence.enabled,
+        turbulence_strength=req.turbulence.strength,
+        phase_jitter_std=req.turbulence.phase_jitter_std,
+        delay_jitter_std=req.turbulence.delay_jitter_std,
+        doppler_spread=req.turbulence.doppler_spread,
+        compare_no_turbulence=req.compare_no_turbulence,
     )
     return SnrSweepResponse(task_id=task.id)
 
@@ -90,6 +101,13 @@ def get_channel_impulse_response(req: ChannelImpulseRequest):
         num_paths=req.num_paths,
         max_delay_spread=req.max_delay_spread,
         fading_seed=req.fading_seed,
+        doppler_shift=req.doppler_shift,
+        coherence_length=req.coherence_length,
+        turbulence_enabled=req.turbulence.enabled,
+        turbulence_strength=req.turbulence.strength,
+        phase_jitter_std=req.turbulence.phase_jitter_std,
+        delay_jitter_std=req.turbulence.delay_jitter_std,
+        doppler_spread=req.turbulence.doppler_spread,
     )
     ir_data = channel.get_impulse_response(signal_length=req.signal_length)
     ascii_table = impulse_response_ascii_table(ir_data)
