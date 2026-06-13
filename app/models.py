@@ -9,6 +9,7 @@ class SimulationRequest(BaseModel):
     doppler_shift: float = Field(default=0.002, ge=0.0, le=0.1, description="多普勒频移归一化值")
     filter_length: int = Field(default=11, ge=3, le=51, description="RLS均衡器滤波器长度")
     forgetting_factor: float = Field(default=0.99, ge=0.9, le=1.0, description="RLS遗忘因子")
+    use_channel_coding: bool = Field(default=False, description="是否启用卷积编码(2,1,7)+维特比译码")
 
 
 class SimulationResponse(BaseModel):
@@ -26,6 +27,13 @@ class SimulationResult(BaseModel):
     snr_db: float
     num_paths: int
     doppler_shift: float
+    use_channel_coding: bool = False
+    coded_ber: float | None = None
+    coded_convergence_time: float | None = None
+    coded_snr_loss_db: float | None = None
+    coded_num_symbols: int | None = None
+    ber_improvement_db: float | None = None
+    minio_object: str | None = None
 
 
 class SnrSweepRequest(BaseModel):
@@ -38,8 +46,16 @@ class SnrSweepRequest(BaseModel):
     doppler_shift: float = Field(default=0.002, ge=0.0, le=0.1, description="多普勒频移")
     filter_length: int = Field(default=11, ge=3, le=51, description="RLS滤波器长度")
     forgetting_factor: float = Field(default=0.99, ge=0.9, le=1.0, description="RLS遗忘因子")
+    use_channel_coding: bool = Field(default=False, description="是否启用卷积编码对比")
 
 
 class SnrSweepResponse(BaseModel):
     task_id: str
     message: str = "SNR扫描任务已提交"
+
+
+class ChannelImpulseRequest(BaseModel):
+    num_paths: int = Field(default=5, ge=1, le=20, description="多径数量")
+    max_delay_spread: int = Field(default=15, ge=1, le=50, description="最大延迟扩展(采样点)")
+    signal_length: int = Field(default=1024, ge=64, le=8192, description="信号采样长度")
+    fading_seed: int | None = Field(default=None, description="随机种子(可复现)")

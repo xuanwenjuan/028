@@ -1,6 +1,7 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 
 from app.models import (
+    ChannelImpulseRequest,
     SimulationRequest,
     SimulationResponse,
     SimulationResult,
@@ -22,11 +23,12 @@ def submit_simulation(req: SimulationRequest):
         doppler_shift=req.doppler_shift,
         filter_length=req.filter_length,
         forgetting_factor=req.forgetting_factor,
+        use_channel_coding=req.use_channel_coding,
     )
     return SimulationResponse(task_id=task.id)
 
 
-@router.get("/simulate/{task_id}", response_model=SimulationResult)
+@router.get("/simulate/{task_id}")
 def get_simulation_result(task_id: str):
     result = run_simulation.AsyncResult(task_id)
     if result.state == "PENDING":
@@ -34,7 +36,10 @@ def get_simulation_result(task_id: str):
     elif result.state == "FAILURE":
         raise HTTPException(status_code=500, detail=f"任务失败: {str(result.result)}")
     elif result.state == "SUCCESS":
-        return SimulationResult(**result.result)
+        try:
+            return SimulationResult(**result.result)
+        except Exception:
+            return result.result
     else:
         raise HTTPException(status_code=500, detail=f"未知状态: {result.state}")
 
@@ -49,6 +54,7 @@ def submit_snr_sweep(req: SnrSweepRequest):
         doppler_shift=req.doppler_shift,
         filter_length=req.filter_length,
         forgetting_factor=req.forgetting_factor,
+        use_channel_coding=req.use_channel_coding,
     )
     return SnrSweepResponse(task_id=task.id)
 
@@ -72,3 +78,28 @@ def get_history(limit: int = 50):
 
     records = query_simulation_history(limit=limit)
     return {"records": records}
+
+
+@router.post("/channel/impulse")
+def get_channel_impulse_response(req: ChannelImpulseRequest):
+    from app.simulation.channel import UnderwaterAcousticChannel, impulse_response_ascii_table
+
+    channel = UnderwaterAcousticChannel(
+        num_paths=req.num_paths,
+        max_delay_spread=req.max_delay_spread,
+        fading_seed=req.fading_seed,
+    )
+    ir_data = channel.get_impulse_response(signal_length=req.signal_length)
+    ascii_table = impulse_response_ascii_table(ir_data)
+    return {
+        "impulse_response": ir_data,
+        "ascii_table": ascii_table,
+    }
+
+
+@router.get("/storage/results")
+def list_storage_results(limit: int = 50):
+    from app.storage import list_simulation_results
+
+    results = list_simulation_results(limit=limit)
+    return {"bucket": "simulation-results", "objects": results}

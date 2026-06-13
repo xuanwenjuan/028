@@ -69,3 +69,60 @@ class UnderwaterAcousticChannel:
         faded = self.apply_rayleigh_fading(tx_signal)
         noisy = self.apply_awgn(faded, snr_db)
         return noisy
+
+    def get_impulse_response(self, signal_length: int = 1024) -> dict:
+        delays = self._generate_delays()
+        power_profile = self._generate_power_profile()
+        gains = self._generate_rayleigh_taps_block(signal_length)
+        avg_gains = np.mean(gains, axis=1)
+        path_info = []
+        for p in range(self.num_paths):
+            amplitude = float(power_profile[p] * avg_gains[p])
+            path_info.append({
+                "path_index": p + 1,
+                "delay_samples": int(delays[p]),
+                "power_weight": round(float(power_profile[p]), 6),
+                "rayleigh_gain_avg": round(float(avg_gains[p]), 6),
+                "combined_amplitude": round(amplitude, 6),
+                "power_db": round(10.0 * np.log10(max(amplitude**2, 1e-12)), 4),
+            })
+        return {
+            "num_paths": self.num_paths,
+            "max_delay_spread": self.max_delay_spread,
+            "coherence_length": self.coherence_length,
+            "signal_length": signal_length,
+            "paths": path_info,
+        }
+
+
+def impulse_response_ascii_table(ir_data: dict) -> str:
+    paths = ir_data.get("paths", [])
+    if not paths:
+        return "(empty impulse response)"
+    headers = ["Path#", "Delay(Samples)", "Delay(μs@20kHz)", "PowerWeight", "RayleighGain", "Amplitude", "Power(dB)"]
+    widths = [6, 15, 18, 13, 14, 11, 11]
+    hline = "+" + "+".join("-" * (w + 2) for w in widths) + "+"
+    def fmt_row(cells):
+        return "|" + "|".join(" " + str(c).ljust(w) for c, w in zip(cells, widths)) + "|"
+    lines = [hline, fmt_row(headers), hline]
+    for p in paths:
+        delay_us = p["delay_samples"] * 50
+        row = [
+            p["path_index"],
+            p["delay_samples"],
+            f"{delay_us}",
+            f"{p['power_weight']:.6f}",
+            f"{p['rayleigh_gain_avg']:.6f}",
+            f"{p['combined_amplitude']:.6f}",
+            f"{p['power_db']:.3f}",
+        ]
+        lines.append(fmt_row(row))
+    lines.append(hline)
+    lines.append(
+        f"NumPaths={ir_data['num_paths']}  "
+        f"MaxDelaySpread={ir_data['max_delay_spread']}samples  "
+        f"CoherenceLength={ir_data['coherence_length']}samples  "
+        f"SignalLength={ir_data['signal_length']}samples"
+    )
+    return "\n".join(lines)
+
